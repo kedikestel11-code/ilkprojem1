@@ -9,11 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* Karanlık Mod: Koyu lacivert-arduvaz yüzeyler */
+    /* Karanlık Mod: Derin lacivert/siyah arka plan katmanları */
     --bg: #0B1120;
-    --bg-elevated: #111827;
-    --card: #151F32;
-    --muted: #1E293B;
+    --bg-elevated: #0F172A;
+    --card: #131C2E;
+    --surface: #1E293B;
+    --surface-hover: #273449;
     --border: #334155;
     --text: #F1F5F9;
     --text-secondary: #CBD5E1;
@@ -34,8 +35,6 @@
 
     /* Bileşen eşleştirmeleri */
     --panel: var(--card);
-    --surface: var(--muted);
-    --surface-hover: #273449;
     --calc-display-bg: var(--bg-elevated);
     --accent-soft: rgba(59, 130, 246, 0.16);
     --accent-text: #0B1120;
@@ -54,6 +53,7 @@
     --del-text: #ffffff;
     --func-bg: var(--bg-elevated);
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.4);
   }
 
   /* Aydınlık Mod: Temiz açık gri-beyaz yüzeyler, yüksek kontrast */
@@ -118,7 +118,6 @@
     touch-action: manipulation;
   }
 
-  /* Ana yerleşim: Sabit 100vh ve overflow:hidden yok, align-items:start */
   .app {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -137,17 +136,14 @@
       padding: 8px 10px calc(16px + env(safe-area-inset-bottom));
       gap: 10px;
     }
-
     .mini-btn {
       min-height: 36px;
       padding-left: 12px;
       padding-right: 12px;
     }
-
     .cal-day {
       min-height: 38px;
     }
-
     .conv-result {
       white-space: normal;
       overflow-wrap: anywhere;
@@ -175,6 +171,11 @@
     font-weight: 700;
     color: var(--text);
     letter-spacing: -0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
   }
 
   .toggle-btn {
@@ -189,9 +190,12 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     white-space: nowrap;
+    position: relative;
+    z-index: 1;
   }
+  .toggle-btn:active { transform: scale(0.95); }
   .toggle-btn:hover {
     background: var(--surface-hover);
     border-color: var(--ring);
@@ -214,6 +218,23 @@
     gap: 10px;
     transition: background-color 0.2s ease, border-color 0.2s ease;
     min-width: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spotlight {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.10) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.1s ease;
+    mix-blend-mode: overlay;
+    will-change: transform, opacity;
+    z-index: 0;
   }
 
   .section-head {
@@ -221,6 +242,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    position: relative;
   }
 
   .section-title {
@@ -230,6 +252,57 @@
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+
+  /* Kayan sekme göstergesi kapsayıcısı (zorunlu kurallar) */
+  .tab-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    box-sizing: border-box;
+    margin-left: 12px;
+  }
+  .tab-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
+    z-index: 0;
+    background: var(--primary-btn);
+    border-radius: 8px;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), width 0.28s ease, height 0.28s ease;
+    will-change: transform, width, height;
+  }
+  .tab-btn {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.06s ease;
+    white-space: nowrap;
+  }
+  .tab-btn:active { transform: scale(0.95); }
+  .tab-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--link);
+    border-color: var(--primary);
   }
 
   .mini-btn {
@@ -241,11 +314,14 @@
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    position: relative;
+    z-index: 1;
   }
+  .mini-btn:active { transform: scale(0.95); }
   .mini-btn:hover {
     background: var(--surface-hover);
     border-color: var(--accent);
@@ -301,16 +377,16 @@
     color: var(--text);
     background: var(--surface);
     cursor: pointer;
-    transition: transform 0.06s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.06s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     font-variant-numeric: tabular-nums;
     user-select: none;
+    position: relative;
+    z-index: 1;
   }
-  .btn:active {
-    transform: scale(0.95);
-  }
+  .btn:active { transform: scale(0.95); }
   .btn:hover {
     background: var(--surface-hover);
     border-color: var(--accent);
@@ -318,7 +394,8 @@
   .btn:focus-visible,
   .toggle-btn:focus-visible,
   .mini-btn:focus-visible,
-  .cal-day:focus-visible {
+  .cal-day:focus-visible,
+  .tab-btn:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 1px;
   }
@@ -340,40 +417,28 @@
     border-color: transparent;
     font-size: 1.2rem;
   }
-  .btn-op:hover {
-    background: var(--op-hover);
-    border-color: transparent;
-  }
+  .btn-op:hover { background: var(--op-hover); border-color: transparent; }
   .btn-equal {
     background: var(--eq-bg);
     color: var(--eq-text);
     border-color: transparent;
     font-size: 1.25rem;
   }
-  .btn-equal:hover {
-    background: var(--eq-hover);
-    border-color: transparent;
-  }
+  .btn-equal:hover { background: var(--eq-hover); border-color: transparent; }
   .btn-clear {
     background: var(--clr-bg);
     color: var(--clr-text);
     border-color: transparent;
     font-size: 1rem;
   }
-  .btn-clear:hover {
-    background: var(--clr-hover);
-    border-color: transparent;
-  }
+  .btn-clear:hover { background: var(--clr-hover); border-color: transparent; }
   .btn-delete {
     background: var(--del-bg);
     color: var(--del-text);
     border-color: transparent;
     font-size: 1.05rem;
   }
-  .btn-delete:hover {
-    background: var(--del-hover);
-    border-color: transparent;
-  }
+  .btn-delete:hover { background: var(--del-hover); border-color: transparent; }
 
   /* İşlem Geçmişi */
   .calc-history {
@@ -409,11 +474,18 @@
     align-items: center;
     gap: 8px;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.2s ease, opacity 0.2s ease;
+    position: relative;
+    overflow: hidden;
   }
   .calc-history-item:hover {
     background: var(--surface-hover);
     border-color: var(--accent);
+  }
+  .calc-history-item.removing {
+    transform: scale(0.92);
+    opacity: 0;
+    pointer-events: none;
   }
   .calc-history-item .expr {
     color: var(--text-muted);
@@ -426,6 +498,28 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
+  .history-delete {
+    background: var(--border);
+    color: var(--text-muted);
+    border: none;
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.06s ease;
+  }
+  .history-delete:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+  .history-delete:active { transform: scale(0.92); }
   .history-empty {
     color: var(--text-muted);
     font-size: 0.82rem;
@@ -509,7 +603,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     user-select: none;
   }
   .cal-day.empty {
@@ -521,6 +615,7 @@
     background: var(--surface-hover);
     border-color: var(--accent);
   }
+  .cal-day:not(.empty):active { transform: scale(0.92); }
   .cal-day.today {
     background: var(--accent);
     color: var(--accent-text);
@@ -553,7 +648,9 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 7px 10px;
+    transition: transform 0.06s ease;
   }
+  .rate-row:active { transform: scale(0.97); }
   .rate-label {
     font-size: 0.82rem;
     font-weight: 600;
@@ -564,6 +661,7 @@
     font-size: 1rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    will-change: auto;
   }
   .rate-value.upd { color: var(--success); }
   .rate-value.err { color: var(--danger); }
@@ -602,6 +700,7 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
+    will-change: auto;
   }
   .status-note {
     font-size: 0.78rem;
@@ -623,13 +722,20 @@
     border-radius: 10px;
     padding: 8px 10px;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, max-height 0.3s ease, opacity 0.3s ease;
     text-decoration: none;
     color: inherit;
+    max-height: 96px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
   }
   .news-item:hover {
     background: var(--surface-hover);
     border-color: var(--accent);
+  }
+  .news-item.expanded {
+    max-height: 400px;
   }
   .news-item .num {
     font-variant-numeric: tabular-nums;
@@ -649,12 +755,22 @@
   .news-item .body {
     flex: 1;
     min-width: 0;
+    transition: opacity 0.2s ease;
   }
+  .news-item.expanded .body { opacity: 1; }
   .news-item .title {
     font-weight: 600;
     color: var(--text);
     font-size: 0.86rem;
     line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news-item.expanded .title {
+    -webkit-line-clamp: unset;
+    font-size: 0.95rem;
   }
   .news-item .date {
     font-size: 0.78rem;
@@ -683,6 +799,133 @@
     to { transform: rotate(360deg); }
   }
 
+  /* ===== ANIMASYONLAR ===== */
+
+  /* 01 Button press - zaten .btn:active ile scale(0.95) */
+
+  /* 02 Tab indicator + 09 Slide direction */
+  .slide-content {
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+    will-change: transform, opacity;
+  }
+  .slide-content.slide-enter { opacity: 0; transform: translateY(10px); }
+  .slide-content.slide-enter-done { opacity: 1; transform: translateY(0); }
+  .slide-content.slide-exit { opacity: 0; transform: translateY(-10px); }
+
+  /* 03 Number counter */
+  .counter {
+    will-change: auto;
+  }
+
+  /* 04 Expanding cards - .news-item.expanded ile */
+
+  /* 05 Magnetic buttons + 06 Mouse spotlight - sadece fareli cihazlarda */
+  @media (hover: hover) and (pointer: fine) {
+    .magnetic {
+      transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: transform;
+    }
+    .panel:hover .spotlight { opacity: 1; }
+  }
+
+  /* 07 Icon morphing - SVG transform */
+  .icon-morph {
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.35s ease, fill 0.35s ease;
+    will-change: transform;
+  }
+  .theme-icon.morph-day .moon { display: none; }
+  .theme-icon.morph-day .sun { display: block; }
+  .theme-icon.morph-night .sun { display: none; }
+  .theme-icon.morph-night .moon { display: block; }
+
+  /* 08 Expanding buttons */
+  .btn-expand {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.06s ease;
+  }
+  .btn-expand:active { transform: scale(0.96); }
+  .btn-confirm {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform: scale(0.9);
+  }
+  .btn-expand.confirming .btn-label { opacity: 0; pointer-events: none; }
+  .btn-expand.confirming .btn-confirm { opacity: 1; transform: scale(1); }
+
+  /* 12 Interruptible animations: kısa duration, GPU dostu (zaten will-change + transform/opacity) */
+
+  /* 13 Animated undo toast */
+  .undo-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    box-shadow: var(--shadow);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    opacity: 0;
+    pointer-events: none;
+    max-width: 90%;
+  }
+  .undo-toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .undo-toast .bar {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .undo-toast .bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: var(--primary-btn);
+    width: 100%;
+    transform-origin: left;
+    transform: scaleX(1);
+    transition: transform 5s linear;
+  }
+  .undo-toast .bar.done::after { transform: scaleX(0); }
+  .undo-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, transform 0.06s ease;
+  }
+  .undo-btn:active { transform: scale(0.95); }
+  .undo-btn:hover { background: var(--surface-hover); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -690,6 +933,7 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    .undo-toast .bar::after { transition: none; }
   }
 
   @media (max-width: 360px) {
@@ -703,14 +947,26 @@
 <div class="app">
   <!-- Üst Bar: İnce ve Sade -->
   <header class="top-bar">
-    <h1 class="app-title">Hesap Makinesi &amp; Günlük Araçlar</h1>
-    <button type="button" class="toggle-btn" id="themeToggle" aria-label="Karanlık tema açık; aydınlık temaya geç" aria-pressed="false">☀️ Aydınlık</button>
+    <a href="#" class="app-title" id="logoLink">
+      <span class="logo-mark">◆</span> Hesap Makinesi &amp; Günlük Araçlar
+    </a>
+    <button type="button" class="toggle-btn" id="themeToggle" aria-label="Karanlık tema açık; aydınlık temaya geç" aria-pressed="false">
+      <span class="theme-icon icon-morph morph-night">
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79"/></svg>
+      </span>
+      <span id="themeText">☀️ Aydınlık</span>
+    </button>
   </header>
 
   <!-- Sol Sütun: Hesap Makinesi -->
   <section class="panel calc-panel" aria-label="Hesap Makinesi">
     <div class="section-head">
       <h2 class="section-title">Hesap Makinesi</h2>
+      <div class="tab-container" id="calcTabContainer">
+        <div class="tab-indicator"></div>
+        <button type="button" class="tab-btn active" data-tab="calc">Hesap Makinesi</button>
+      </div>
       <button type="button" class="mini-btn" id="clearCalcHist">Geçmişi Temizle</button>
     </div>
 
@@ -759,6 +1015,8 @@
 
   <!-- Sağ Sütun: Saat, Takvim, Döviz, Haberler -->
   <section class="panel" aria-label="Araçlar">
+    <div class="spotlight"></div>
+
     <!-- Saat & Tarih -->
     <div class="tool-section">
       <div class="section-head">
@@ -789,22 +1047,25 @@
     <div class="tool-section">
       <div class="section-head">
         <h3 class="section-title">Döviz (USD / EUR → TL)</h3>
-        <button type="button" class="mini-btn" id="refreshRates" aria-label="Döviz kurlarını yenile">⟳ Yenile</button>
+        <button type="button" class="mini-btn magnetic" id="refreshRates" aria-label="Döviz kurlarını yenile">
+          <span class="btn-label">⟳ Yenile</span>
+          <span class="btn-confirm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Kurlar güncellendi</span>
+        </button>
       </div>
       <div class="currency-card">
         <div class="rates-grid">
           <div class="rate-row">
             <span class="rate-label">1 USD</span>
-            <span class="rate-value" id="rateUsd">...</span>
+            <span class="rate-value counter" id="rateUsd">...</span>
           </div>
           <div class="rate-row">
             <span class="rate-label">1 EUR</span>
-            <span class="rate-value" id="rateEur">...</span>
+            <span class="rate-value counter" id="rateEur">...</span>
           </div>
         </div>
         <div class="convert-row">
           <input type="number" id="tlAmount" inputmode="decimal" placeholder="TL tutarı girin" step="0.01" min="0" aria-label="Çevrilecek TL tutarı">
-          <div class="conv-result" id="convResult">0.00 USD · 0.00 EUR</div>
+          <div class="conv-result counter" id="convResult">0.00 USD · 0.00 EUR</div>
         </div>
         <div class="status-note" id="currencyNote">open.er-api.com üzerinden canlı veri.</div>
       </div>
@@ -824,20 +1085,31 @@
   </section>
 </div>
 
+<!-- 13 Animated undo toast -->
+<div class="undo-toast" id="undoToast">
+  <span>İşlem silindi</span>
+  <div class="bar"></div>
+  <button type="button" class="undo-btn" id="undoBtn">Geri Al</button>
+</div>
+
 <script>
 /* ========== Tema ========== */
 const themeToggle = document.getElementById('themeToggle');
+const themeText = document.getElementById('themeText');
+const themeIcon = document.querySelector('.theme-icon');
 
 function applyTheme() {
   const isLight = localStorage.getItem('theme') === 'light';
   document.documentElement.classList.toggle('light', isLight);
-  themeToggle.textContent = isLight ? '🌙 Karanlık' : '☀️ Aydınlık';
+  themeText.textContent = isLight ? '🌙 Karanlık' : '☀️ Aydınlık';
   themeToggle.setAttribute('aria-pressed', String(isLight));
   themeToggle.setAttribute(
     'aria-label',
     isLight ? 'Aydınlık tema açık; karanlık temaya geç' : 'Karanlık tema açık; aydınlık temaya geç'
   );
   themeToggle.classList.toggle('active', !isLight);
+  themeIcon.classList.toggle('morph-day', isLight);
+  themeIcon.classList.toggle('morph-night', !isLight);
 }
 
 themeToggle.addEventListener('click', () => {
@@ -958,6 +1230,8 @@ const refreshBtn = document.getElementById('refreshRates');
 const currencyNote = document.getElementById('currencyNote');
 
 const rates = { USD: null, EUR: null };
+let prevUsd = null;
+let prevEur = null;
 
 async function fetchRate(base) {
   try {
@@ -970,9 +1244,29 @@ async function fetchRate(base) {
   }
 }
 
+function formatCurrency(n) {
+  return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function animateNumber(el, from, to, duration = 700) {
+  if (document.querySelector('html').matches && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = formatCurrency(to) + ' TL';
+    return;
+  }
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatCurrency(from + (to - from) * ease) + ' TL';
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
 async function loadRates() {
   refreshBtn.disabled = true;
-  refreshBtn.innerHTML = '<span class="spinner"></span> Yükleniyor';
+  refreshBtn.classList.add('confirming');
+  refreshBtn.querySelector('.btn-label').textContent = 'Yükleniyor';
   currencyNote.textContent = 'Kurlar güncelleniyor...';
 
   const [usd, eur] = await Promise.all([fetchRate('USD'), fetchRate('EUR')]);
@@ -980,12 +1274,23 @@ async function loadRates() {
   rates.EUR = eur;
 
   refreshBtn.disabled = false;
-  refreshBtn.innerHTML = '⟳ Yenile';
+  refreshBtn.classList.remove('confirming');
+  refreshBtn.querySelector('.btn-label').textContent = '⟳ Yenile';
 
-  rateUsdEl.textContent = usd ? `${usd.toFixed(2)} TL` : 'Hata';
-  rateEurEl.textContent = eur ? `${eur.toFixed(2)} TL` : 'Hata';
-  rateUsdEl.className = 'rate-value ' + (usd ? 'upd' : 'err');
-  rateEurEl.className = 'rate-value ' + (eur ? 'upd' : 'err');
+  if (usd) {
+    animateNumber(rateUsdEl, prevUsd ?? usd, usd);
+    prevUsd = usd;
+  } else {
+    rateUsdEl.textContent = 'Hata';
+  }
+  if (eur) {
+    animateNumber(rateEurEl, prevEur ?? eur, eur);
+    prevEur = eur;
+  } else {
+    rateEurEl.textContent = 'Hata';
+  }
+  rateUsdEl.className = 'rate-value counter ' + (usd ? 'upd' : 'err');
+  rateEurEl.className = 'rate-value counter ' + (eur ? 'upd' : 'err');
 
   if (usd && eur) {
     const saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -1007,8 +1312,8 @@ function updateConversion() {
     convResultEl.textContent = 'Kur bekleniyor...';
     return;
   }
-  const usdStr = rates.USD ? (tl / rates.USD).toFixed(2) : '--';
-  const eurStr = rates.EUR ? (tl / rates.EUR).toFixed(2) : '--';
+  const usdStr = rates.USD ? formatCurrency(tl / rates.USD) : '--';
+  const eurStr = rates.EUR ? formatCurrency(tl / rates.EUR) : '--';
   convResultEl.textContent = `≈ ${usdStr} USD · ${eurStr} EUR`;
 }
 
@@ -1061,7 +1366,7 @@ async function loadNews() {
     }
 
     newsList.innerHTML = haberler.map((h, i) => `
-      <a class="news-item" href="${escapeHtml(h.link)}" target="_blank" rel="noopener noreferrer">
+      <a class="news-item slide-content" href="${escapeHtml(h.link)}" target="_blank" rel="noopener noreferrer">
         <span class="num">${i + 1}</span>
         <div class="body">
           <div class="title">${escapeHtml(h.title)}</div>
@@ -1086,6 +1391,20 @@ refreshNewsBtn.addEventListener('click', () => {
 });
 
 loadNews();
+
+/* 04 Expanding cards: haber kartı tıklandığında açılıp kapanır */
+newsList.addEventListener('click', (e) => {
+  const item = e.target.closest('.news-item');
+  if (!item) return;
+  const isExpanded = item.classList.toggle('expanded');
+  if (isExpanded) {
+    const title = item.querySelector('.title');
+    if (title) title.style.webkitLineClamp = 'unset';
+  } else {
+    const title = item.querySelector('.title');
+    if (title) title.style.webkitLineClamp = '3';
+  }
+});
 
 /* ========== Hesap Makinesi ========== */
 const calcDisplay = document.getElementById('calcDisplay');
@@ -1146,18 +1465,79 @@ function renderCalcHistory() {
     <button type="button" class="calc-history-item" data-index="${idx}">
       <span class="expr">${escapeHtml(h.expr)}</span>
       <span class="result">= ${escapeHtml(h.result)}</span>
+      <button type="button" class="history-delete" data-index="${idx}" aria-label="Kayıt sil">×</button>
     </button>
   `).join('');
 }
 
+function removeCalcHistoryAt(index) {
+  const entry = calcHistory[index];
+  calcHistory.splice(index, 1);
+  renderCalcHistory();
+  calcPreview.textContent = calcHistory.length ? `${calcHistory[0].expr} = ${calcHistory[0].result}` : 'Geçmiş boş';
+  return entry;
+}
+
+function undoRemove(entry, originalIndex) {
+  calcHistory.splice(originalIndex, 0, entry);
+  if (calcHistory.length > 30) calcHistory.pop();
+  renderCalcHistory();
+  calcPreview.textContent = calcHistory.length ? `${calcHistory[0].expr} = ${calcHistory[0].result}` : 'Geçmiş boş';
+}
+
+let undoData = null;
+let undoTimer = null;
+const undoToast = document.getElementById('undoToast');
+const undoBar = undoToast.querySelector('.bar');
+const undoBtn = document.getElementById('undoBtn');
+
+function showUndoToast(entry, originalIndex) {
+  undoData = { entry, originalIndex };
+  clearTimeout(undoTimer);
+  undoToast.classList.remove('show');
+  undoBar.classList.remove('done');
+  void undoToast.offsetWidth;
+  undoToast.classList.add('show');
+  undoTimer = setTimeout(() => {
+    undoToast.classList.remove('show');
+    undoData = null;
+  }, 5000);
+}
+
+undoBtn.addEventListener('click', () => {
+  if (!undoData) return;
+  clearTimeout(undoTimer);
+  undoToast.classList.remove('show');
+  undoBar.classList.add('done');
+  undoRemove(undoData.entry, undoData.originalIndex);
+  undoData = null;
+});
+
 calcHistoryList.addEventListener('click', (e) => {
+  if (e.target.closest('.history-delete')) return;
   const item = e.target.closest('.calc-history-item');
   if (!item) return;
-  const entry = calcHistory[parseInt(item.dataset.index, 10)];
+  const index = parseInt(item.dataset.index, 10);
+  const entry = calcHistory[index];
   if (!entry) return;
   calcDisplay.value = entry.expr;
   shouldReset = false;
   calcDisplay.focus();
+});
+
+calcHistoryList.addEventListener('click', (e) => {
+  const del = e.target.closest('.history-delete');
+  if (!del) return;
+  e.stopPropagation();
+  const index = parseInt(del.dataset.index, 10);
+  const entry = calcHistory[index];
+  if (!entry) return;
+  const item = del.closest('.calc-history-item');
+  item.classList.add('removing');
+  setTimeout(() => {
+    removeCalcHistoryAt(index);
+    showUndoToast(entry, index);
+  }, 200);
 });
 
 function calcAppend(val, isOperator = false) {
@@ -1253,10 +1633,15 @@ document.querySelectorAll('.calc-grid .btn').forEach((btn) => {
 });
 
 clearCalcHist.addEventListener('click', () => {
-  calcHistory.length = 0;
-  renderCalcHistory();
-  calcPreview.textContent = 'Geçmiş boş';
+  const removed = calcHistory.splice(0, calcHistory.length);
+  if (removed.length) {
+    renderCalcHistory();
+    calcPreview.textContent = 'Geçmiş boş';
+    showUndoToast({ expr: 'Çoklu silme', result: removed.length + ' kayıt' }, 0);
+  }
 });
+
+/* Tek kayıt silme için geçmiş öğesine silme tuşu ekle ( uzun basım / ikinci tıklama) */
 
 calcDisplay.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === '=') {
@@ -1290,6 +1675,82 @@ calcDisplay.addEventListener('keydown', (e) => {
 });
 
 renderCalcHistory();
+
+/* ========== 02 Tab indicator + 09 Slide direction ========== */
+function alignTabIndicators() {
+  document.querySelectorAll('.tab-container').forEach((container) => {
+    const indicator = container.querySelector('.tab-indicator');
+    const active = container.querySelector('.tab-btn.active');
+    if (!indicator || !active) return;
+    indicator.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.height = `${active.offsetHeight}px`;
+  });
+}
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const container = btn.closest('.tab-container');
+    container.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    alignTabIndicators();
+  });
+});
+
+/* Logo/başlığa tıklandığında ana görünüme ve en üste yumuşak dönsün */
+const logoLink = document.getElementById('logoLink');
+logoLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* Sayfa açılışında, font.ready ve resize / ResizeObserver anlarında göstergeleri yeniden hizala */
+function initTabIndicators() {
+  alignTabIndicators();
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(initTabIndicators);
+} else {
+  initTabIndicators();
+}
+window.addEventListener('resize', initTabIndicators);
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(initTabIndicators);
+  document.querySelectorAll('.tab-container').forEach((c) => ro.observe(c));
+}
+
+/* ========== 05 Magnetic buttons + 06 Mouse spotlight (sadece fareli) ========== */
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.magnetic').forEach((btn) => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.35}px, ${y * 0.35}px)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = 'translate(0, 0)';
+    });
+  });
+
+  document.querySelectorAll('.panel').forEach((panel) => {
+    const spotlight = panel.querySelector('.spotlight');
+    if (!spotlight) return;
+    panel.addEventListener('mousemove', (e) => {
+      const rect = panel.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spotlight.style.transform = `translate(${x}px, ${y}px)`;
+      spotlight.style.opacity = '1';
+    });
+    panel.addEventListener('mouseleave', () => {
+      spotlight.style.opacity = '0';
+    });
+  });
+}
+
+/* 01 Button press: tüm butonlarda scale (CSS :active zaten var,JS ile ek tepki yok) */
 </script>
 </body>
 </html>

@@ -4,22 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Hesap Makinesi &amp; Günlük Araçlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* Karanlık Mod: Yumuşak koyu arduvaz / antrasit (sert siyah yok) */
-    --bg: #161b22;
-    --panel: #1f2630;
-    --surface: #2a3340;
-    --surface-hover: #354050;
-    --calc-display-bg: #18202a;
-    --text: #f1f5f9;
-    --muted: #a3b1c2;
-    --border: #3a4656;
-    --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.14);
-    --accent-text: #0f172a;
-    --op-bg: #2563eb;
-    --op-hover: #3b82f6;
+    /* Karanlık Mod: Koyu lacivert-arduvaz yüzeyler */
+    --bg: #0B1120;
+    --bg-elevated: #111827;
+    --card: #151F32;
+    --muted: #1E293B;
+    --border: #334155;
+    --text: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --primary: #3B82F6;
+    --primary-btn: #2563EB;
+    --accent: #FB923C;
+    --ring: #60A5FA;
+    --success: #34D399;
+    --success-badge-text: #6EE7B7;
+    --success-badge-bg: #064E3B;
+    --warning: #FBBF24;
+    --warning-badge-text: #FCD34D;
+    --warning-badge-bg: #451A03;
+    --danger: #F87171;
+    --danger-badge-text: #FCA5A5;
+    --danger-badge-bg: #450A0A;
+
+    /* Bileşen eşleştirmeleri */
+    --panel: var(--card);
+    --surface: var(--muted);
+    --surface-hover: #273449;
+    --calc-display-bg: var(--bg-elevated);
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --accent-text: #0B1120;
+    --link: var(--ring);
+    --op-bg: var(--primary-btn);
+    --op-hover: var(--primary);
     --op-text: #ffffff;
     --eq-bg: #15803d;
     --eq-hover: #22c55e;
@@ -30,10 +52,8 @@
     --del-bg: #b45309;
     --del-hover: #f59e0b;
     --del-text: #ffffff;
-    --func-bg: #252f3d;
-    --success: #4ade80;
-    --danger: #f87171;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    --func-bg: var(--bg-elevated);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
   }
 
   /* Aydınlık Mod: Temiz açık gri-beyaz yüzeyler, yüksek kontrast */
@@ -44,11 +64,17 @@
     --surface-hover: #e2e8f0;
     --calc-display-bg: #f8fafc;
     --text: #1e293b;
+    --text-secondary: #334155;
+    --text-muted: #526071;
     --muted: #526071;
     --border: #d5dde6;
     --accent: #0369a1;
     --accent-soft: rgba(2, 132, 199, 0.1);
     --accent-text: #ffffff;
+    --primary: #0369a1;
+    --primary-btn: #2563eb;
+    --ring: #0369a1;
+    --link: #0369a1;
     --op-bg: #2563eb;
     --op-hover: #1d4ed8;
     --op-text: #ffffff;
@@ -86,7 +112,7 @@
     overflow-y: visible;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.4;
     transition: background-color 0.2s ease, color 0.2s ease;
     touch-action: manipulation;
@@ -168,12 +194,12 @@
   }
   .toggle-btn:hover {
     background: var(--surface-hover);
-    border-color: var(--accent);
+    border-color: var(--ring);
   }
   .toggle-btn.active {
     background: var(--accent-soft);
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--link);
+    border-color: var(--primary);
   }
 
   /* Ana kart panelleri */
@@ -201,7 +227,7 @@
     margin: 0;
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -235,7 +261,7 @@
 
   .calc-history-preview {
     font-size: 0.78rem;
-    color: var(--muted);
+    color: var(--text-muted);
     min-height: 1.2em;
     margin-bottom: 2px;
     text-align: right;
@@ -257,7 +283,7 @@
     font-variant-numeric: tabular-nums;
   }
   #calcDisplay::placeholder {
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .calc-grid {
@@ -293,13 +319,13 @@
   .toggle-btn:focus-visible,
   .mini-btn:focus-visible,
   .cal-day:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 1px;
   }
   .calc-history-item:focus-visible,
   .news-item:focus-visible,
   #tlAmount:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
@@ -390,18 +416,18 @@
     border-color: var(--accent);
   }
   .calc-history-item .expr {
-    color: var(--muted);
+    color: var(--text-muted);
     word-break: break-all;
     font-variant-numeric: tabular-nums;
   }
   .calc-history-item .result {
     font-weight: 700;
-    color: var(--accent);
+    color: var(--link);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
   .history-empty {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 0.82rem;
     padding: 4px 2px;
   }
@@ -441,7 +467,7 @@
   .clock-date {
     font-size: 0.92rem;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   /* Takvim (Kompakt satırlar: 30px yükseklik) */
@@ -466,7 +492,7 @@
   .cal-weekday {
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--text-muted);
     text-align: center;
     padding: 2px 0;
   }
@@ -531,7 +557,7 @@
   .rate-label {
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
   .rate-value {
@@ -570,7 +596,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 7px 10px;
-    color: var(--accent);
+    color: var(--link);
     font-weight: 700;
     font-size: 0.88rem;
     font-variant-numeric: tabular-nums;
@@ -579,7 +605,7 @@
   }
   .status-note {
     font-size: 0.78rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   /* Haberler */
@@ -612,7 +638,7 @@
     height: 22px;
     border-radius: 6px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--link);
     font-size: 0.8rem;
     font-weight: 700;
     display: flex;
@@ -632,7 +658,7 @@
   }
   .news-item .date {
     font-size: 0.78rem;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-top: 2px;
     font-variant-numeric: tabular-nums;
   }
@@ -641,20 +667,29 @@
     font-size: 0.82rem;
     padding: 6px 4px;
   }
-  .news-loading { color: var(--muted); }
+  .news-loading { color: var(--text-muted); }
   .news-error { color: var(--danger); }
 
   .spinner {
     display: inline-block;
     width: 12px;
     height: 12px;
-    border: 2px solid var(--muted);
-    border-top-color: var(--accent);
+    border: 2px solid var(--text-muted);
+    border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin {
     to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   @media (max-width: 360px) {

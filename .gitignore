@@ -1,9 +1,7 @@
 .agent/
-opencode.json
-.env
-*.key
-*.log
+.opencode/
+*.bak
+*.yedek
 __pycache__/
 *.pyc
 .DS_Store
-.opencode/

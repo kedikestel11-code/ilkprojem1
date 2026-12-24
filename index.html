@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b0e17">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <title>Hesap Makinesi &amp; Günlük Araçlar</title>
 <script>try{var d=document.documentElement,l=localStorage.getItem('theme')==='light';d.classList.toggle('light',l);d.dataset.theme=l?'light':'dark';d.dataset.palette=localStorage.getItem('hesap-palette')==='ember'?'ember':'fluenta';}catch(e){}</script>
 <style>
@@ -1280,6 +1282,11 @@ document.getElementById('nyBtn').addEventListener('click', (e) => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
   if (cv) cv.hidden = true;
 })();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>

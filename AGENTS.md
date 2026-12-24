@@ -33,6 +33,7 @@
 - `index.html` HTML/JS sözdizimi ve etiket kapanışları statik olarak kontrol edildi; gerçek tarayıcıda test edilmedi.
 - 10 maddelik arayüz denetimi güncel `index.html` üzerinde diskten tekrar doğrulandı; tüm maddeler zaten uygulanmış olduğundan ek kod değişikliği gerekmedi, HTML etiket dengesi temiz.
 - `AGENTS.md` içine "Kalıcı Çalışma Kuralları" bölümü eklendi; mevcut Güncel Durum ve Ponytail kuralları korundu.
+- Uygulama PWA haline getirildi: şeffaflıksız `icon-180.png`, `icon-192.png` ve `icon-512.png` ikonları, GitHub Pages uyumlu `manifest.json`, yalnızca statik dosyaları önbellekleyen Network-First `sw.js` eklendi; `index.html` `<head>` içine manifest/apple-touch-icon bağlantıları ve script sonuna SW kaydı yerleştirildi.
 
 ## Kalıcı Çalışma Kuralları
 - **Güncel dosyayı oku:** Her kod değişikliğinden önce ilgili dosyanın güncel hâlini diskten oku (diğer ajan değiştirmiş olabilir).
